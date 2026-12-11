@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Aksara Bisnis | Merancang Citra, Memacu Laba, Menarik Modal</title>
+  <meta name="description" content="Perencana bisnis interaktif: personal branding, pemasaran, keuangan, dan simulasi investasi.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Warna "indigo" dipetakan ke palet merah muda tema aplikasi
+    if (window.tailwind) tailwind.config = { theme: { extend: { colors: { indigo: {
+      50: '#fff0f6', 100: '#ffdeeb', 200: '#fcc2d7', 300: '#faa2c1', 400: '#f06595',
+      500: '#e64980', 600: '#d6336c', 700: '#c2185b', 800: '#9c1350', 900: '#7a0f45', 950: '#4a0d2e' } } } } };
+  </script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+/* Aksara Bisnis: gaya khusus di luar utilitas Tailwind */
+:root { --primary: #c2185b; --primary-dark: #4a0d2e; --accent: #ff6fa8; --line: #fbd5e5; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(255,111,168,.18), transparent 35%),
+    radial-gradient(circle at 20% 100%, rgba(194,24,91,.10), transparent 40%),
+    #fff5f9;
+  background-attachment: fixed;
+}
+
+/* Tata letak */
+.sidebar { position: fixed; inset: 0 auto 0 0; width: 17rem; display: none; flex-direction: column; padding: 1.5rem 1rem; color: #fff; overflow-y: auto; background: linear-gradient(175deg, #5c0b34, #a3134f 60%, #e0468a); }
+.main-wrap { padding-bottom: 5.5rem; }
+.topbar { position: sticky; top: 0; z-index: 20; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1.25rem; background: rgba(255,255,255,.75); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+.view { display: none; }
+.view.active { display: block; }
+
+/* Navigasi */
+.nav-link { display: flex; align-items: center; gap: .75rem; padding: .65rem .75rem; border-radius: .9rem; color: #ffdeeb; transition: background .2s; }
+.nav-link b { display: block; font-size: .9rem; color: #fff; }
+.nav-link small { display: block; font-size: .7rem; }
+.nav-link:hover { background: rgba(255,255,255,.08); }
+.nav-link.active { background: #fff; color: var(--primary-dark); box-shadow: 0 8px 20px rgba(74,13,46,.3); }
+.nav-link.active b { color: var(--primary-dark); }
+.nav-link.active .nav-num { background: #ffdeeb; }
+.nav-num { display: grid; place-items: center; width: 1.8rem; height: 1.8rem; flex: none; border-radius: .6rem; background: rgba(255,255,255,.18); font-weight: 800; font-size: .8rem; }
+.bottom-nav { position: fixed; z-index: 30; left: 0; right: 0; bottom: 0; display: grid; grid-template-columns: repeat(5, 1fr); padding: .4rem .25rem calc(.4rem + env(safe-area-inset-bottom)); background: rgba(255,255,255,.92); backdrop-filter: blur(12px); border-top: 1px solid var(--line); }
+.tab-link { display: flex; flex-direction: column; align-items: center; gap: .15rem; font-size: .68rem; font-weight: 600; color: #64748b; }
+.tab-link.active { color: var(--primary); }
+.tab-link .nav-num { background: #ffeaf2; }
+.tab-link.active .nav-num { background: var(--primary); }
+
+@media (min-width: 1024px) {
+  .sidebar { display: flex; }
+  .main-wrap { margin-left: 17rem; padding-bottom: 1rem; }
+  .bottom-nav { display: none; }
+}
+
+/* Komponen */
+.card { background: rgba(255,255,255,.82); backdrop-filter: blur(10px); border: 1px solid var(--line); border-top: 3px solid var(--accent); border-radius: 1.25rem; padding: 1.25rem; box-shadow: 0 8px 30px rgba(122,15,69,.06); min-width: 0; }
+.title { font-weight: 800; color: var(--primary-dark); }
+.label { display: block; margin-bottom: .35rem; font-size: .8rem; font-weight: 700; color: #334155; }
+.control, .affix { width: 100%; border: 1px solid #cbd5e1; border-radius: .8rem; background: #fff; font-size: .9rem; }
+.control { padding: .65rem .85rem; }
+.affix { display: flex; align-items: center; overflow: hidden; }
+.affix span { padding: 0 .8rem; color: #64748b; font-weight: 600; }
+.affix input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: .65rem .85rem .65rem 0; }
+.affix.suffix input { padding-left: .85rem; }
+.control:focus, .affix:focus-within { outline: 3px solid rgba(230,73,128,.25); border-color: #e64980; }
+.btn { border-radius: .8rem; padding: .55rem 1rem; font-size: .82rem; font-weight: 700; transition: transform .15s, background .2s; }
+.btn:hover { transform: translateY(-1px); }
+.btn-primary { background: var(--primary); color: #fff; }
+.btn-emerald { background: var(--primary); color: #fff; }
+.btn-ghost { background: #fff; color: #475569; border: 1px solid var(--line); }
+.btn:focus-visible, .pill:focus-within, a:focus-visible { outline: 3px solid #f06595; outline-offset: 2px; }
+.pill { position: relative; cursor: pointer; border: 1px solid #cbd5e1; background: #fff; border-radius: 999px; padding: .45rem 1rem; font-size: .83rem; font-weight: 600; user-select: none; }
+.pill input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pill.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+.empty { border: 1.5px dashed #cbd5e1; border-radius: 1.25rem; padding: 1.5rem; text-align: center; font-size: .88rem; color: #64748b; background: rgba(255,255,255,.5); }
+.copy-text { white-space: pre-line; font-size: .875rem; line-height: 1.65; overflow-wrap: anywhere; }
+.chart-box { position: relative; height: 290px; min-width: 0; }
+.chart-empty { display: none; position: absolute; inset: 0; margin: 0; align-items: center; justify-content: center; text-align: center; font-size: .85rem; color: #64748b; }
+.chart-box.is-empty canvas { display: none !important; }
+.chart-box.is-empty .chart-empty { display: flex; }
+.table-wrap { overflow-x: auto; }
+.data-table { width: 100%; border-collapse: collapse; font-size: .85rem; }
+.data-table th, .data-table td { text-align: left; padding: .65rem .75rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.data-table th { font-size: .72rem; text-transform: uppercase; letter-spacing: .05em; color: #64748b; }
+.toast { position: fixed; z-index: 50; left: 50%; bottom: 6rem; transform: translate(-50%, 1rem); opacity: 0; pointer-events: none; background: var(--primary-dark); color: #fff; padding: .7rem 1.1rem; border-radius: .8rem; font-size: .85rem; transition: .25s; width: max-content; max-width: 90vw; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Judul serif */
+h2, h3, .title, .serif { font-family: Georgia, 'Times New Roman', serif; }
+
+/* Dashboard */
+.hero { position: relative; overflow: hidden; border-radius: 1.5rem; padding: clamp(1.5rem, 4vw, 2.25rem); color: #fff; background: linear-gradient(120deg, #c2185b, #ff6fa8 75%, #ff9cc4); box-shadow: 0 16px 40px rgba(194,24,91,.25); overflow-wrap: anywhere; }
+.hero::after { content: ''; position: absolute; right: -3rem; top: -3rem; width: 14rem; height: 14rem; border-radius: 50%; background: rgba(255,255,255,.12); pointer-events: none; }
+.hero h2 { font-size: clamp(1.6rem, 4vw, 2.25rem); font-weight: 700; }
+.hero-line { width: 3.5rem; height: 5px; margin: .75rem 0 1rem; border-radius: 9px; background: rgba(255,255,255,.7); }
+.hero a { display: inline-block; margin-top: 1.25rem; border-radius: .8rem; background: #fff; color: var(--primary-dark); padding: .7rem 1.1rem; font-weight: 700; font-size: .9rem; }
+.journey { display: grid; grid-template-columns: repeat(auto-fit, minmax(80px, 1fr)); gap: .75rem; margin-top: 1rem; text-align: center; }
+.step { font-size: .75rem; color: #64748b; font-weight: 600; }
+.step span { display: grid; place-items: center; width: 3rem; height: 3rem; margin: 0 auto .35rem; border-radius: 50%; background: #ffdeeb; font-size: 1.3rem; }
+.step.done { color: var(--primary); }
+.step.done span { box-shadow: 0 0 0 3px var(--primary); }
+
+/* Proposal */
+.proposal { background: #fff; border: 1px solid var(--line); border-radius: 1.25rem; padding: clamp(1.25rem, 4vw, 2.5rem); box-shadow: 0 20px 50px rgba(122,15,69,.1); overflow-wrap: anywhere; }
+.kop { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; border-bottom: 4px solid var(--primary); padding-bottom: 1rem; }
+.proposal h4 { margin: 1.4rem 0 .5rem; font-size: .8rem; font-weight: 800; text-transform: uppercase; letter-spacing: .1em; color: var(--primary); }
+.proposal p { font-size: .88rem; line-height: 1.6; }
+.facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: .6rem; }
+.fact { border: 1px solid var(--line); border-radius: .7rem; padding: .6rem .8rem; break-inside: avoid; }
+.fact small { display: block; font-size: .7rem; color: #64748b; }
+.fact b { font-size: .95rem; color: var(--primary-dark); }
+
+/* Cetak: hanya dokumen proposal */
+@page { size: A4; margin: 14mm; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body { background: #fff !important; }
+  .no-print, .view { display: none !important; }
+  #investasi { display: block !important; }
+  .main-wrap { margin: 0 !important; padding: 0 !important; }
+  main { max-width: none !important; padding: 0 !important; margin: 0 !important; }
+  .proposal { margin: 0 !important; padding: 0 !important; border: 0; box-shadow: none; border-radius: 0; }
+  .proposal section { break-inside: avoid; }
+  .facts { grid-template-columns: repeat(3, 1fr); }
+}
+
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; scroll-behavior: auto !important; } }
+</style>
+</head>
+<body class="text-slate-800 antialiased">
+
+  <aside class="sidebar no-print">
+    <div class="mb-8 px-2">
+      <p class="text-2xl font-extrabold tracking-tight">Aksara <span class="text-indigo-300">Bisnis</span></p>
+      <p class="mt-1 text-xs leading-relaxed text-indigo-200">Merancang Citra, Memacu Laba, Menarik Modal</p>
+    </div>
+    <nav class="space-y-2" aria-label="Menu utama">
+      <a href="#dashboard" class="nav-link" data-nav="dashboard"><span class="nav-num" aria-hidden="true">🏠</span><span><b>Dashboard</b><small>Ringkasan Perjalanan</small></span></a>
+      <a href="#citra" class="nav-link" data-nav="citra"><span class="nav-num" aria-hidden="true">👤</span><span><b>Citra Diri</b><small>Personal Branding</small></span></a>
+      <a href="#pemasaran" class="nav-link" data-nav="pemasaran"><span class="nav-num" aria-hidden="true">📣</span><span><b>Pemasaran</b><small>Studio Strategi</small></span></a>
+      <a href="#keuangan" class="nav-link" data-nav="keuangan"><span class="nav-num" aria-hidden="true">📊</span><span><b>Keuangan</b><small>Visual & Analisis</small></span></a>
+      <a href="#investasi" class="nav-link" data-nav="investasi"><span class="nav-num" aria-hidden="true">💼</span><span><b>Investasi</b><small>Simulasi & Proposal</small></span></a>
+    </nav>
+    <p class="mt-auto px-2 text-[11px] leading-relaxed text-indigo-300">Data tersimpan hanya di peramban Anda (LocalStorage).</p>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar no-print">
+      <div class="lg:hidden">
+        <p class="text-lg font-extrabold text-indigo-950">Aksara <span class="text-indigo-600">Bisnis</span></p>
+        <p class="text-[11px] text-slate-500">Merancang Citra, Memacu Laba, Menarik Modal</p>
+      </div>
+      <p class="hidden lg:block text-sm text-slate-500">Satu alur kerja dari citra diri sampai proposal investor</p>
+      <div class="flex flex-wrap gap-2">
+        <button type="button" id="btnDemo" class="btn btn-primary">Isi Data Simulasi Otomatis</button>
+        <button type="button" id="btnReset" class="btn btn-ghost">Reset Data</button>
+      </div>
+    </header>
+
+    <main class="mx-auto max-w-6xl p-4 sm:p-8">
+
+      <section id="dashboard" class="view" aria-label="Dashboard"></section>
+
+      <section id="citra" class="view" aria-label="Citra Diri Pemilik Usaha">
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-indigo-950">Citra Diri Pemilik Usaha</h2>
+          <p class="mt-1 text-sm text-slate-500">Susun bio profesional dan jadwal konten dari identitas usaha Anda.</p>
+        </div>
+        <div class="card grid gap-4 sm:grid-cols-2">
+          <div class=""><label class="label" for="namaPemilik">Nama Pemilik</label><input id="namaPemilik" data-key="namaPemilik" class="control" maxlength="120" placeholder="Contoh: Rani Pramesti" autocomplete="off"></div>
+          <div class=""><label class="label" for="namaUsaha">Nama Usaha</label><input id="namaUsaha" data-key="namaUsaha" class="control" maxlength="120" placeholder="Contoh: Dapur Rani" autocomplete="off"></div>
+          <div><label class="label" for="industri">Bidang Industri</label>
+            <select id="industri" data-key="industri" class="control">
+              <option value="">Pilih bidang industri</option>
+              <option>Kuliner</option><option>Teknologi/Aplikasi</option><option>Fashion</option><option>Jasa Kreatif</option><option>Pendidikan</option>
+            </select></div>
+          <div class=""><label class="label" for="audiens">Target Audiens</label><input id="audiens" data-key="audiens" class="control" maxlength="120" placeholder="Contoh: mahasiswa dan pekerja muda" autocomplete="off"></div>
+          <fieldset class="sm:col-span-2">
+            <legend class="label">Pilih 3 Karakter Utama <span id="karakterCount" class="text-indigo-600"></span></legend>
+            <div id="karakterPills" class="flex flex-wrap gap-2"></div>
+          </fieldset>
+        </div>
+        <div id="outBio" class="mt-6"></div>
+        <div id="outKonten" class="mt-6"></div>
+      </section>
+
+      <section id="pemasaran" class="view" aria-label="Studio Strategi Pemasaran">
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-indigo-950">Studio Strategi Pemasaran</h2>
+          <p class="mt-1 text-sm text-slate-500">Dapatkan pembagian anggaran promosi dan naskah iklan siap pakai.</p>
+        </div>
+        <div class="card grid gap-4 sm:grid-cols-2">
+          <div class=""><label class="label" for="namaProduk">Nama Produk Utama</label><input id="namaProduk" data-key="namaProduk" class="control" maxlength="120" placeholder="Contoh: Sambal Cumi 150 g" autocomplete="off"></div>
+          <div class=""><label class="label" for="keunggulan">Keunggulan Utama Produk</label><input id="keunggulan" data-key="keunggulan" class="control" maxlength="120" placeholder="Contoh: tersedia tiga tingkat kepedasan" autocomplete="off"></div>
+          <div class=""><label class="label" for="harga">Harga Jual per Unit</label><div class="affix"><span>Rp</span><input id="harga" data-key="harga" data-type="rupiah" inputmode="numeric" maxlength="19" placeholder="35.000" autocomplete="off"></div></div>
+          <div class=""><label class="label" for="anggaran">Anggaran Promosi Bulanan</label><div class="affix"><span>Rp</span><input id="anggaran" data-key="anggaran" data-type="rupiah" inputmode="numeric" maxlength="19" placeholder="3.000.000" autocomplete="off"></div></div>
+        </div>
+        <div id="outSaluran" class="mt-6"></div>
+        <div id="outIklan" class="mt-6"></div>
+      </section>
+
+      <section id="keuangan" class="view" aria-label="Visualisasi dan Analisis Keuangan">
+        <div class="mb-6">
+          <h2 class="text-2xl font-extrabold text-indigo-950">Visualisasi &amp; Analisis Keuangan</h2>
+          <p class="mt-1 text-sm text-slate-500">Harga jual dan anggaran promosi diambil otomatis dari Strategi Pemasaran.</p>
+        </div>
+        <div class="card grid gap-4 sm:grid-cols-2">
+          <div class=""><label class="label" for="modal">Modal Awal Usaha</label><div class="affix"><span>Rp</span><input id="modal" data-key="modal" data-type="rupiah" inputmode="numeric" maxlength="19" placeholder="25.000.000" autocomplete="off"></div></div>
+          <div class=""><label class="label" for="operasional">Biaya Operasional Tetap per Bulan</label><div class="affix"><span>Rp</span><input id="operasional" data-key="operasional" data-type="rupiah" inputmode="numeric" maxlength="19" placeholder="6.000.000" autocomplete="off"></div></div>
+          <div class=""><label class="label" for="hpp">Biaya Produksi (HPP) per Unit</label><div class="affix"><span>Rp</span><input id="hpp" data-key="hpp" data-type="rupiah" inputmode="numeric" maxlength="19" placeholder="17.000" autocomplete="off"></div></div>
+          <div class=""><label class="label" for="target">Target Penjualan per Bulan</label><div class="affix suffix"><input id="target" data-key="target" data-type="number" inputmode="numeric" maxlength="11" placeholder="1.000" autocomplete="off"><span>unit</span></div></div>
+          <p id="linkedInfo" class="sm:col-span-2 rounded-xl bg-indigo-50 px-4 py-3 text-sm text-indigo-900"></p>
+        </div>
+        <div id="outKpi" class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4"></div>
+        <div class="mt-6 grid gap-6 xl:grid-cols-3">
+          <div class="card xl:col-span-2">
+            <h3 class="title">Proyeksi Arus Kas &amp; Laba 12 Bulan</h3>
+            <p id="asumsiGrafik" class="mb-3 text-xs text-slate-500"></p>
+            <div class="chart-box"><canvas id="chartArus" role="img" aria-label="Grafik garis proyeksi arus kas 12 bulan"></canvas><p class="chart-empty"></p></div>
+          </div>
+          <div class="card">
+            <h3 class="title mb-3">Komposisi Biaya Bulanan</h3>
+            <div class="chart-box"><canvas id="chartBiaya" role="img" aria-label="Grafik donat komposisi biaya"></canvas><p class="chart-empty"></p></div>
+          </div>
+        </div>
+        <div id="outKesehatan" class="mt-6"></div>
+      </section>
+
+      <section id="investasi" class="view" aria-label="Simulasi Investasi dan Proposal">
+        <div class="mb-6 no-print">
+          <h2 class="text-2xl font-extrabold text-indigo-950">Simulasi Investasi &amp; Ringkasan Proposal</h2>
+          <p class="mt-1 text-sm text-slate-500">Terhubung otomatis dengan data citra diri, pemasaran, dan keuangan.</p>
+        </div>
+        <div class="card no-print grid gap-4 sm:grid-cols-3">
+          <div class=""><label class="label" for="dana">Dana Investasi yang Dibutuhkan</label><div class="affix"><span>Rp</span><input id="dana" data-key="dana" data-type="rupiah" inputmode="numeric" maxlength="19" placeholder="50.000.000" autocomplete="off"></div></div>
+          <div class=""><label class="label" for="saham">Saham / Bagi Hasil Ditawarkan</label><div class="affix suffix"><input id="saham" data-key="saham" data-type="percent" inputmode="decimal" maxlength="11" placeholder="20" autocomplete="off"><span>%</span></div></div>
+          <div class=""><label class="label" for="pertumbuhan">Target Pertumbuhan Penjualan per Tahun</label><div class="affix suffix"><input id="pertumbuhan" data-key="pertumbuhan" data-type="percent" inputmode="decimal" maxlength="11" placeholder="30" autocomplete="off"><span>%</span></div></div>
+        </div>
+        <div id="outSkor" class="no-print mt-6"></div>
+        <div id="outValuasi" class="no-print mt-6 grid gap-4 sm:grid-cols-3"></div>
+        <div class="card no-print mt-6">
+          <h3 class="title mb-3">Proyeksi Imbal Hasil Investor 3 Tahun</h3>
+          <div class="chart-box"><canvas id="chartRoi" role="img" aria-label="Grafik batang imbal hasil investor"></canvas><p class="chart-empty"></p></div>
+        </div>
+        <div class="no-print mt-8 flex flex-wrap items-center justify-between gap-3">
+          <h3 class="text-lg font-extrabold text-indigo-950">Ekspor Proposal Ringkas</h3>
+          <button type="button" id="btnCetak" class="btn btn-emerald">Cetak / Simpan PDF</button>
+        </div>
+        <article id="proposal" class="proposal mt-4"></article>
+      </section>
+    </main>
+  </div>
+
+  <nav class="bottom-nav no-print" aria-label="Menu utama (ponsel)">
+    <a href="#dashboard" class="tab-link" data-nav="dashboard"><span class="nav-num" aria-hidden="true">🏠</span>Dashboard</a>
+    <a href="#citra" class="tab-link" data-nav="citra"><span class="nav-num" aria-hidden="true">👤</span>Citra Diri</a>
+    <a href="#pemasaran" class="tab-link" data-nav="pemasaran"><span class="nav-num" aria-hidden="true">📣</span>Pemasaran</a>
+    <a href="#keuangan" class="tab-link" data-nav="keuangan"><span class="nav-num" aria-hidden="true">📊</span>Keuangan</a>
+    <a href="#investasi" class="tab-link" data-nav="investasi"><span class="nav-num" aria-hidden="true">💼</span>Investasi</a>
+  </nav>
+
+  <div id="toast" class="toast no-print" role="status" aria-live="polite"></div>
+  <noscript><p style="padding:1rem">Aktifkan JavaScript untuk menggunakan Aksara Bisnis.</p></noscript>
+  <script>
+/* Aksara Bisnis: seluruh logika berjalan di peramban (tanpa backend). */
+'use strict';
+
+/* ================= 1. KONSTANTA ================= */
+const STORAGE_KEY = 'aksaraBisnis.v1';
+
+const DEFAULT_STATE = Object.freeze({
+  namaPemilik: '', namaUsaha: '', industri: '', audiens: '', karakter: [],
+  namaProduk: '', keunggulan: '', harga: '', anggaran: '',
+  modal: '', operasional: '', hpp: '', target: '',
+  dana: '', saham: '', pertumbuhan: ''
+});
+
+const DEMO_STATE = Object.freeze({
+  namaPemilik: 'Rani Pramesti', namaUsaha: 'Dapur Rani', industri: 'Kuliner',
+  audiens: 'mahasiswa dan pekerja muda usia 18-30 tahun', karakter: ['Inovatif', 'Ramah', 'Praktis'],
+  namaProduk: 'Sambal Cumi Kemasan 150 g', keunggulan: 'resep rumahan dengan tiga tingkat kepedasan',
+  harga: '35000', anggaran: '3000000',
+  modal: '25000000', operasional: '6000000', hpp: '17000', target: '1000',
+  dana: '50000000', saham: '18', pertumbuhan: '30'
+});
+
+const KARAKTER = {
+  Inovatif:  { sifat: 'inovatif', aksi: 'menghadirkan cara baru', format: 'Video eksperimen "coba hal baru"', emoji: '💡' },
+  Ramah:     { sifat: 'ramah', aksi: 'melayani dengan hangat', format: 'Sapaan santai dan tanya-jawab dengan pengikut', emoji: '🤝' },
+  Tegas:     { sifat: 'tegas', aksi: 'menjaga standar tanpa kompromi', format: 'Opini lugas: mitos vs fakta', emoji: '🎯' },
+  Analitis:  { sifat: 'analitis', aksi: 'mengambil keputusan berbasis data', format: 'Infografik angka dan perbandingan', emoji: '📊' },
+  Visioner:  { sifat: 'visioner', aksi: 'membangun untuk jangka panjang', format: 'Cerita rencana dan arah usaha', emoji: '🚀' },
+  Praktis:   { sifat: 'praktis', aksi: 'memberi solusi yang mudah diterapkan', format: 'Tips singkat 3 langkah', emoji: '⚡' }
+};
+
+const INDUSTRI = {
+  'Kuliner': { bidang: 'kuliner', kelipatan: 2.5, tagar: '#KulinerLokal', topik: [
+    'Cerita di balik resep andalan', 'Proses dapur dan standar kebersihan', 'Ide penyajian atau padu padan menu', 'Ulasan jujur dan pertanyaan pelanggan', 'Menu pilihan untuk akhir pekan'] },
+  'Teknologi/Aplikasi': { bidang: 'teknologi dan aplikasi', kelipatan: 5, tagar: '#TeknologiLokal', topik: [
+    'Masalah pengguna yang ingin diselesaikan', 'Demo satu fitur dalam 30 detik', 'Tips produktivitas digital', 'Di balik layar pengembangan produk', 'Pembaruan produk dan ajakan mencoba'] },
+  'Fashion': { bidang: 'fashion', kelipatan: 2.5, tagar: '#FashionLokal', topik: [
+    'Inspirasi padu padan awal pekan', 'Mengenal bahan dan cara merawatnya', 'Proses desain dan produksi', 'Panduan memilih ukuran dan model', 'Tampilan akhir pekan (lookbook)'] },
+  'Jasa Kreatif': { bidang: 'jasa kreatif', kelipatan: 2, tagar: '#IndustriKreatif', topik: [
+    'Studi kasus: sebelum dan sesudah', 'Proses kerja dari brief sampai jadi', 'Kesalahan umum yang sering dilakukan klien', 'Portofolio pilihan dan alasannya', 'Penawaran konsultasi singkat'] },
+  'Pendidikan': { bidang: 'pendidikan', kelipatan: 3, tagar: '#BelajarBersama', topik: [
+    'Motivasi dan target belajar pekan ini', 'Materi mikro: satu konsep, satu menit', 'Metode belajar yang efektif', 'Cerita kemajuan peserta (dengan izin)', 'Kuis akhir pekan dan info kelas'] }
+};
+
+/* ================= 2. UTILITAS ================= */
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+const esc = (v) => String(v).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const num = (v) => {
+  if (v === '' || v === null || v === undefined) return null;
+  const n = Number(String(v).replace(',', '.'));
+  return Number.isFinite(n) ? n : null;
+};
+const ribuan = (n) => Math.round(n).toLocaleString('id-ID');
+const rp = (n) => (Math.round(n) < 0 ? '-Rp ' : 'Rp ') + ribuan(Math.abs(n));
+const pct = (n) => n.toLocaleString('id-ID', { maximumFractionDigits: 1 }) + '%';
+const dec = (n) => n.toLocaleString('id-ID', { maximumFractionDigits: 1 });
+const rpRingkas = (n) => {
+  const a = Math.abs(n), s = n < 0 ? '-' : '';
+  if (a >= 1e12) return s + dec(a / 1e12) + ' T';
+  if (a >= 1e9) return s + dec(a / 1e9) + ' M';
+  if (a >= 1e6) return s + dec(a / 1e6) + ' jt';
+  if (a >= 1e3) return s + dec(a / 1e3) + ' rb';
+  return s + ribuan(a);
+};
+const kapital = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
+const tanpaTitik = (s) => s.trim().replace(/[.!?]+$/, '');
+const kosong = (pesan) => `<div class="empty">${pesan}</div>`;
+
+/* ================= 3. STATE & LOCALSTORAGE ================= */
+function bersihkanState(data) {
+  const s = { ...DEFAULT_STATE, karakter: [] };
+  if (!data || typeof data !== 'object') return s;
+  Object.keys(DEFAULT_STATE).forEach((k) => {
+    if (k === 'karakter') {
+      if (Array.isArray(data.karakter)) s.karakter = data.karakter.filter((x) => Object.hasOwn(KARAKTER, x)).slice(0, 3);
+    } else if (typeof data[k] === 'string') s[k] = data[k];
+  });
+  if (!Object.hasOwn(INDUSTRI, s.industri)) s.industri = '';
+  return s;
+}
+
+function muatState() {
+  try { return bersihkanState(JSON.parse(localStorage.getItem(STORAGE_KEY))); }
+  catch (e) { return bersihkanState(null); }
+}
+
+function simpanState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch (e) { /* mode privat atau penyimpanan penuh: aplikasi tetap berjalan */ }
+}
+
+let state = muatState();
+
+/* ================= 4. PERHITUNGAN (fungsi murni) ================= */
+function hitungKeuangan(s) {
+  const harga = num(s.harga), hpp = num(s.hpp), operasional = num(s.operasional);
+  const modal = num(s.modal), target = num(s.target), marketing = num(s.anggaran) ?? 0;
+  const kurang = [];
+  if (!(harga > 0)) kurang.push('Harga Jual (di Strategi Pemasaran)');
+  if (modal === null) kurang.push('Modal Awal');
+  if (operasional === null) kurang.push('Biaya Operasional');
+  if (hpp === null) kurang.push('HPP per Unit');
+  if (!(target > 0)) kurang.push('Target Penjualan');
+  if (kurang.length) return { siap: false, kurang };
+
+  const omzet = harga * target;
+  const totalHpp = hpp * target;
+  const totalBiaya = totalHpp + operasional + marketing;
+  const laba = omzet - totalBiaya;
+  const kontribusi = harga - hpp;
+  return {
+    siap: true, harga, hpp, operasional, modal, target, marketing,
+    omzet, totalHpp, totalBiaya, laba, kontribusi,
+    margin: (laba / omzet) * 100,
+    rasioMarketing: (marketing / omzet) * 100,
+    bepUnit: kontribusi > 0 ? Math.ceil((operasional + marketing) / kontribusi) : null,
+    bepBulan: laba > 0 ? modal / laba : null
+  };
+}
+
+/* Penjualan bulan ke-m tumbuh halus sehingga total tiap tahun naik sebesar target pertumbuhan. */
+function proyeksiBulanan(k, pertumbuhan, jumlahBulan) {
+  let kas = -k.modal;
+  return Array.from({ length: jumlahBulan }, (_, i) => {
+    const unit = k.target * Math.pow(1 + pertumbuhan / 100, i / 12);
+    const omzet = unit * k.harga;
+    const laba = unit * k.kontribusi - k.operasional - k.marketing;
+    kas += laba;
+    return { bulan: i + 1, unit, omzet, laba, kas };
+  });
+}
+
+function hitungInvestasi(s, k) {
+  if (!k.siap) return { siap: false };
+  const dana = num(s.dana), saham = num(s.saham), pertumbuhan = num(s.pertumbuhan) ?? 0;
+  const kelipatan = INDUSTRI[s.industri]?.kelipatan ?? 2;
+  const berbasisLaba = k.laba > 0;
+  const valuasi = berbasisLaba ? k.laba * 12 * kelipatan : k.modal;
+  const lengkap = dana > 0 && saham > 0 && saham <= 100 && num(s.pertumbuhan) !== null;
+  const hasil = { siap: lengkap, valuasi, kelipatan, berbasisLaba, dana, saham, pertumbuhan };
+  if (!lengkap) return hasil;
+
+  const bulanan = proyeksiBulanan(k, pertumbuhan, 36);
+  let kumulatif = 0;
+  hasil.tahun = [0, 1, 2].map((t) => {
+    const irisan = bulanan.slice(t * 12, t * 12 + 12);
+    const omzet = irisan.reduce((a, b) => a + b.omzet, 0);
+    const laba = irisan.reduce((a, b) => a + b.laba, 0);
+    const bagian = Math.max(0, laba) * (saham / 100);
+    kumulatif += bagian;
+    return { tahun: t + 1, omzet, laba, bagian, kumulatif, roi: ((kumulatif - dana) / dana) * 100 };
+  });
+  hasil.valuasiTawaran = dana / (saham / 100); // valuasi setelah dana masuk (post-money)
+  hasil.valuasiWajar = valuasi + dana;
+  return hasil;
+}
+
+function hitungSkor(s, k) {
+  const isi = (v) => String(v).trim() !== '';
+  const m1 = ([s.namaPemilik, s.namaUsaha, s.industri, s.audiens].filter(isi).length + s.karakter.length / 3) / 5 * 20;
+  const m2 = [isi(s.namaProduk), isi(s.keunggulan), num(s.harga) > 0, num(s.anggaran) !== null].filter(Boolean).length / 4 * 30;
+  let m3 = 0;
+  if (k.siap && k.laba > 0) {
+    const nMargin = Math.min(k.margin / 25, 1) * 30;
+    const nBalik = k.bepBulan <= 12 ? 15 : k.bepBulan <= 24 ? 10 : k.bepBulan <= 36 ? 5 : 0;
+    const nIklan = k.rasioMarketing <= 20 ? 5 : k.rasioMarketing <= 30 ? 3 : 0;
+    m3 = nMargin + nBalik + nIklan;
+  }
+  return { m1, m2, m3, total: Math.round(m1 + m2 + m3) };
+}
+
+/* ================= 5. SISTEM PAKAR: BRANDING ================= */
+function buatBio(s) {
+  const [a, b, c] = s.karakter.map((x) => KARAKTER[x]);
+  const bidang = INDUSTRI[s.industri].bidang;
+  const nama = s.namaPemilik.trim(), usaha = s.namaUsaha.trim(), audiens = tanpaTitik(s.audiens);
+  return [
+    { judul: 'Formal / LinkedIn', teks:
+      `${nama} | Pendiri ${usaha}\n\nSaya membangun ${usaha}, usaha di bidang ${bidang} yang melayani ${audiens}. Sebagai pribadi yang ${a.sifat}, ${b.sifat}, dan ${c.sifat}, saya berkomitmen ${a.aksi}, ${b.aksi}, serta ${c.aksi}.\n\nTerbuka untuk kolaborasi, kemitraan, dan diskusi seputar industri ${bidang}.` },
+    { judul: 'Santai / Instagram', teks:
+      `${a.emoji} ${nama} | Owner @${usaha.toLowerCase().replace(/[^a-z0-9]+/g, '') || 'usahaku'}\n${b.emoji} Si ${a.sifat} & ${b.sifat} di dunia ${bidang}\n${c.emoji} Buat ${audiens}\n👇 Yuk, kenalan dan ngobrol lewat DM!\n${INDUSTRI[s.industri].tagar}` },
+    { judul: 'Elevator Pitch 15 Detik', teks:
+      `Halo, saya ${nama}, pendiri ${usaha}. Kami bergerak di bidang ${bidang} untuk ${audiens}. Dengan karakter ${a.sifat}, ${b.sifat}, dan ${c.sifat}, kami ${a.aksi}. Boleh saya ceritakan lebih lanjut?` }
+  ];
+}
+
+function buatJadwal(s) {
+  const hari = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat'];
+  const pilar = ['Inspirasi', 'Edukasi', 'Di Balik Layar', 'Interaksi', 'Promosi'];
+  return hari.map((h, i) => {
+    const nama = s.karakter[i % s.karakter.length];
+    return { hari: h, pilar: pilar[i], topik: INDUSTRI[s.industri].topik[i], format: KARAKTER[nama].format, karakter: nama };
+  });
+}
+
+/* ================= 6. SISTEM PAKAR: PEMASARAN ================= */
+function rekomendasiSaluran(anggaran, audiens) {
+  let tingkat, saluran;
+  if (anggaran < 2000000) {
+    tingkat = 'Hemat (di bawah Rp 2 juta): utamakan konten organik';
+    saluran = [
+      { id: 'video', nama: 'Konten Organik TikTok & Reels', porsi: 45, saran: 'Unggah 3-5 video pendek per minggu; dana untuk properti dan pencahayaan.' },
+      { id: 'wa', nama: 'WhatsApp Marketing', porsi: 35, saran: 'Bangun daftar kontak berizin, katalog, dan pesan siaran berkala.' },
+      { id: 'sampel', nama: 'Sampel & Promosi Komunitas', porsi: 20, saran: 'Uji produk di komunitas terdekat dan kumpulkan ulasan asli.' }];
+  } else if (anggaran <= 5000000) {
+    tingkat = 'Menengah (Rp 2-5 juta): organik diperkuat iklan uji coba';
+    saluran = [
+      { id: 'video', nama: 'Konten TikTok & Reels', porsi: 30, saran: 'Jadikan video terbaik sebagai materi iklan.' },
+      { id: 'meta', nama: 'Meta Ads skala uji coba', porsi: 30, saran: 'Uji 2-3 materi iklan, pertahankan yang biaya per pesannya termurah.' },
+      { id: 'kreator', nama: 'Kreator Mikro', porsi: 25, saran: 'Pilih kreator yang pengikutnya cocok dengan audiens Anda.' },
+      { id: 'wa', nama: 'WhatsApp Marketing', porsi: 15, saran: 'Tindak lanjuti peminat dan dorong pembelian ulang.' }];
+  } else {
+    tingkat = 'Ekspansif (di atas Rp 5 juta): iklan berbayar dan kolaborasi';
+    saluran = [
+      { id: 'meta', nama: 'Meta Ads (Instagram & Facebook)', porsi: 45, saran: 'Pisahkan kampanye jangkauan, konversi, dan penargetan ulang.' },
+      { id: 'kreator', nama: 'Kolaborasi Kreator', porsi: 30, saran: 'Kontrak beberapa kreator dengan kode promo agar hasilnya terukur.' },
+      { id: 'video', nama: 'Produksi Konten TikTok & Reels', porsi: 15, saran: 'Siapkan materi segar setiap minggu.' },
+      { id: 'wa', nama: 'WhatsApp Business & Retensi', porsi: 10, saran: 'Program pelanggan setia dan pengingat pembelian ulang.' }];
+  }
+
+  const a = audiens.toLowerCase();
+  const aturan = [
+    { pola: /mahasiswa|pelajar|remaja|gen ?z|anak muda|pemuda|siswa/, naik: 'video', catatan: 'Audiens muda: porsi video pendek ditambah.' },
+    { pola: /\bibu\b|ibu rumah|orang ?tua|keluarga|wali murid/, naik: 'wa', catatan: 'Audiens keluarga: porsi WhatsApp ditambah untuk membangun kepercayaan.' },
+    { pola: /perusahaan|korporat|bisnis|b2b|profesional|manajer|instansi|umkm/, naik: 'linkedin', catatan: 'Audiens profesional atau bisnis: LinkedIn ditambahkan.' }
+  ];
+  const cocok = aturan.find((r) => r.pola.test(a));
+  let catatan = '';
+  if (cocok) {
+    let tujuan = saluran.find((x) => x.id === cocok.naik);
+    if (!tujuan && cocok.naik === 'linkedin') {
+      tujuan = { id: 'linkedin', nama: 'LinkedIn & Pendekatan Langsung', porsi: 0, saran: 'Bagikan studi kasus dan hubungi calon klien secara personal.' };
+      saluran.push(tujuan);
+    }
+    if (tujuan) {
+      const donor = saluran.filter((x) => x !== tujuan).sort((x, y) => y.porsi - x.porsi)[0];
+      donor.porsi -= 10;
+      tujuan.porsi += 10;
+      catatan = cocok.catatan;
+    }
+  }
+  saluran.sort((x, y) => y.porsi - x.porsi);
+  return { tingkat, saluran, catatan };
+}
+
+function buatIklan(s) {
+  const usaha = s.namaUsaha.trim() || 'Usaha Kami';
+  const produk = s.namaProduk.trim(), unggul = tanpaTitik(s.keunggulan), harga = rp(num(s.harga));
+  const audiens = tanpaTitik(s.audiens) || 'Anda';
+  return [
+    { judul: 'Formula AIDA', teks:
+      `[Attention] Halo, ${audiens}! Sudah kenal ${produk}?\n\n[Interest] ${usaha} menghadirkannya dengan keunggulan: ${unggul}.\n\n[Desire] Bayangkan mendapatkan semua itu cukup dengan ${harga}.\n\n[Action] Pesan sekarang di ${usaha}. Kirim pesan "MAU" hari ini!` },
+    { judul: 'Formula PAS', teks:
+      `[Problem] Sulit menemukan pilihan yang benar-benar pas?\n\n[Agitate] Salah pilih berarti uang dan waktu terbuang, lalu harus mencari lagi dari awal.\n\n[Solution] Coba ${produk} dari ${usaha}: ${unggul}. Harganya ${harga}. Hubungi kami sekarang.` },
+    { judul: 'Penawaran Terbatas', teks:
+      `⏰ PENAWARAN TERBATAS dari ${usaha}!\n\n${produk}\n✅ ${kapital(unggul)}\n💰 Hanya ${harga}\n\nKuota pemesanan periode ini terbatas. Amankan pesanan Anda sebelum kehabisan!` }
+  ];
+}
+
+/* ================= 7. SISTEM PAKAR: KESEHATAN KEUANGAN ================= */
+function diagnosa(k) {
+  const hasil = [];
+  const tambah = (level, judul, saran) => hasil.push({ level, judul, saran });
+
+  if (k.kontribusi <= 0) {
+    tambah('merah', 'Harga jual tidak menutup HPP', `Setiap unit terjual tidak menghasilkan kontribusi. Naikkan harga di atas ${rp(k.hpp)} atau tekan biaya produksi.`);
+  } else if (k.laba < 0) {
+    tambah('merah', `Usaha merugi ${rp(-k.laba)} per bulan`, `Anda perlu menjual minimal ${ribuan(k.bepUnit)} unit per bulan agar impas, atau kurangi biaya tetap dan promosi.`);
+  } else if (k.laba === 0) {
+    tambah('kuning', 'Posisi impas, belum ada laba', 'Naikkan volume penjualan atau harga agar tersedia laba dan cadangan kas.');
+  } else if (k.margin > 25) {
+    tambah('hijau', `Margin sehat: ${pct(k.margin)}`, 'Bagus! Sisihkan sebagian laba untuk dana darurat minimal 3 bulan biaya, lalu negosiasikan harga bahan dalam jumlah besar.');
+  } else if (k.margin >= 10) {
+    tambah('kuning', `Margin cukup: ${pct(k.margin)}`, `Untuk melampaui 25%, coba turunkan HPP. Setiap penghematan Rp 1.000 per unit menambah laba ${rp(1000 * k.target)} per bulan.`);
+  } else {
+    tambah('kuning', `Margin tipis: ${pct(k.margin)}`, 'Sedikit kenaikan biaya bisa menimbulkan rugi. Tinjau harga jual, pemasok, dan biaya tetap.');
+  }
+
+  if (k.rasioMarketing > 30) {
+    tambah('merah', `Biaya promosi terlalu besar: ${pct(k.rasioMarketing)} dari omzet`, `Turunkan menjadi maksimal sekitar ${rp(k.omzet * 0.2)} (20% omzet) sampai hasil iklan terbukti.`);
+  } else if (k.rasioMarketing > 20) {
+    tambah('kuning', `Biaya promosi cukup tinggi: ${pct(k.rasioMarketing)} dari omzet`, 'Ukur biaya per pelanggan di tiap saluran dan hentikan yang tidak menghasilkan.');
+  }
+
+  if (k.laba > 0 && k.bepBulan > 24) {
+    tambah('kuning', `Balik modal lama: ${dec(k.bepBulan)} bulan`, 'Pertimbangkan memulai dengan modal lebih ramping atau menyewa peralatan.');
+  }
+  return hasil;
+}
+
+/* ================= 8. RENDER ================= */
+const salinan = {}; // teks asli untuk tombol Salin
+
+function kartuTeks(prefix, daftar) {
+  return `<div class="grid gap-4 lg:grid-cols-3">${daftar.map((d, i) => {
+    salinan[prefix + i] = d.teks;
+    return `<div class="card flex flex-col"><h3 class="title mb-2">${d.judul}</h3><p class="copy-text flex-1">${esc(d.teks)}</p>
+      <button type="button" class="btn btn-ghost mt-4 self-start" data-copy="${prefix + i}">Salin teks</button></div>`;
+  }).join('')}</div>`;
+}
+
+function renderModul1() {
+  $('#karakterCount').textContent = `(${state.karakter.length}/3 dipilih)`;
+  $$('#karakterPills input').forEach((el) => {
+    el.checked = state.karakter.includes(el.value);
+    el.closest('.pill').classList.toggle('on', el.checked);
+  });
+  const lengkap = state.namaPemilik.trim() && state.namaUsaha.trim() && state.industri && state.audiens.trim() && state.karakter.length === 3;
+  if (!lengkap) {
+    $('#outBio').innerHTML = kosong('Lengkapi semua isian dan pilih tepat 3 karakter untuk membuat bio dan jadwal konten.');
+    $('#outKonten').innerHTML = '';
+    return;
+  }
+  $('#outBio').innerHTML = kartuTeks('bio', buatBio(state));
+  $('#outKonten').innerHTML = `<div class="card"><h3 class="title mb-3">Jadwal Pilar Konten Mingguan</h3><div class="table-wrap">
+    <table class="data-table"><thead><tr><th>Hari</th><th>Pilar</th><th>Topik</th><th>Format &amp; Gaya</th></tr></thead><tbody>
+    ${buatJadwal(state).map((j) => `<tr><td><b>${j.hari}</b></td><td>${j.pilar}</td><td>${j.topik}</td><td>${esc(j.format)}<br><small class="text-indigo-700">Karakter: ${j.karakter}</small></td></tr>`).join('')}
+    </tbody></table></div></div>`;
+}
+
+function renderModul2() {
+  const anggaran = num(state.anggaran);
+  if (anggaran === null) {
+    $('#outSaluran').innerHTML = kosong('Isi Anggaran Promosi Bulanan untuk melihat rekomendasi saluran.');
+  } else {
+    const r = rekomendasiSaluran(anggaran, state.audiens);
+    $('#outSaluran').innerHTML = `<div class="card"><h3 class="title">Rekomendasi Saluran Promosi</h3>
+      <p class="mt-1 text-sm text-slate-500">${r.tingkat}. ${r.catatan}</p>
+      ${state.audiens.trim() ? `<p class="text-sm text-slate-500">Target audiens: <b>${esc(state.audiens)}</b></p>` : '<p class="text-sm text-amber-700">Isi Target Audiens di Citra Diri agar saran lebih tepat.</p>'}
+      ${anggaran === 0 ? '<p class="text-sm text-amber-700">Anggaran Rp 0: jalankan saluran di bawah secara organik.</p>' : ''}
+      <div class="mt-4 space-y-4">${r.saluran.map((c) => `<div>
+        <div class="flex flex-wrap justify-between gap-2 text-sm"><b>${c.nama}</b><span class="font-bold text-indigo-800">${c.porsi}% · ${rp(anggaran * c.porsi / 100)}</span></div>
+        <div class="mt-1 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-gradient-to-r from-indigo-700 to-indigo-400" style="width:${c.porsi}%"></div></div>
+        <p class="mt-1 text-xs text-slate-500">${c.saran}</p></div>`).join('')}</div></div>`;
+  }
+  const siap = state.namaProduk.trim() && state.keunggulan.trim() && num(state.harga) > 0;
+  $('#outIklan').innerHTML = siap
+    ? kartuTeks('iklan', buatIklan(state)) + `<p class="mt-2 text-xs text-slate-500">${state.namaUsaha.trim() ? '' : 'Isi Nama Usaha di Citra Diri. '}Sebelum tayang, pastikan klaim dan keterbatasan kuota sesuai kondisi sebenarnya.</p>`
+    : kosong('Isi Nama Produk, Keunggulan, dan Harga Jual untuk membuat 3 naskah iklan.');
+}
+
+function kpi(label, nilai, ket, warna = 'text-indigo-950') {
+  return `<div class="card"><p class="text-xs font-bold uppercase tracking-wide text-slate-500">${label}</p>
+    <p class="mt-2 text-2xl font-extrabold ${warna} break-words">${nilai}</p><p class="mt-1 text-xs text-slate-500">${ket}</p></div>`;
+}
+
+function renderModul3(k) {
+  const harga = num(state.harga);
+  $('#linkedInfo').innerHTML = `Terhubung dari Strategi Pemasaran: Harga Jual <b>${harga > 0 ? rp(harga) : 'belum diisi'}</b> · Anggaran Promosi <b>${num(state.anggaran) === null ? 'belum diisi (dihitung Rp 0)' : rp(num(state.anggaran))}</b>`;
+  if (!k.siap) {
+    $('#outKpi').innerHTML = ['Omzet Bulanan', 'Laba Bersih Bulanan', 'Margin Keuntungan', 'Titik Balik Modal'].map((l) => kpi(l, '-', 'Menunggu data')).join('');
+    $('#outKesehatan').innerHTML = kosong('Lengkapi: ' + k.kurang.join(', ') + '.');
+    return;
+  }
+  const warna = k.laba < 0 ? 'text-red-600' : 'text-emerald-600';
+  $('#outKpi').innerHTML =
+    kpi('Estimasi Omzet Bulanan', rp(k.omzet), `${ribuan(k.target)} unit × ${rp(k.harga)}`) +
+    kpi('Laba Bersih Bulanan', rp(k.laba), 'Sebelum pajak', warna) +
+    kpi('Margin Keuntungan', pct(k.margin), 'Laba bersih ÷ omzet', warna) +
+    kpi('Titik Balik Modal (BEP)', k.bepUnit === null ? 'Tidak tercapai' : `${ribuan(k.bepUnit)} unit`,
+      'Impas per bulan. ' + (k.bepBulan === null ? 'Modal belum bisa kembali.' : `Modal kembali dalam ${dec(k.bepBulan)} bulan.`));
+
+  const gaya = {
+    merah: ['border-red-300 bg-red-50 text-red-900', 'Peringatan'],
+    kuning: ['border-amber-300 bg-amber-50 text-amber-900', 'Perhatian'],
+    hijau: ['border-emerald-300 bg-emerald-50 text-emerald-900', 'Sehat']
+  };
+  $('#outKesehatan').innerHTML = `<div class="card"><h3 class="title mb-3">Analisis Kesehatan Keuangan AI</h3><div class="space-y-3">
+    ${diagnosa(k).map((d) => `<div class="rounded-xl border p-4 ${gaya[d.level][0]}"><p class="font-bold">${gaya[d.level][1]}: ${d.judul}</p><p class="mt-1 text-sm">${d.saran}</p></div>`).join('')}
+    </div></div>`;
+}
+
+function renderModul4(k, inv, skor) {
+  const label = skor.total >= 80 ? 'Siap dipresentasikan ke investor' : skor.total >= 50 ? 'Cukup siap, masih bisa diperkuat' : 'Belum siap';
+  const bar = (nama, nilai, maks) => `<div><div class="flex justify-between text-xs"><span>${nama}</span><b>${Math.round(nilai)}/${maks}</b></div>
+    <div class="mt-1 h-2 rounded-full bg-slate-100"><div class="h-2 rounded-full bg-indigo-600" style="width:${nilai / maks * 100}%"></div></div></div>`;
+  $('#outSkor').innerHTML = `<div class="card"><div class="flex flex-wrap items-end justify-between gap-2">
+      <h3 class="title">Skor Kesiapan Investasi</h3><p class="text-3xl font-extrabold text-indigo-700" id="skorTotal">${skor.total}%</p></div>
+    <div class="mt-2 h-4 overflow-hidden rounded-full bg-slate-100" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${skor.total}">
+      <div class="h-4 rounded-full bg-gradient-to-r from-indigo-700 to-indigo-400" style="width:${skor.total}%"></div></div>
+    <p class="mt-2 text-sm font-semibold text-slate-600">${label}</p>
+    <div class="mt-4 grid gap-4 sm:grid-cols-3">${bar('Citra Diri', skor.m1, 20)}${bar('Pemasaran', skor.m2, 30)}${bar('Kesehatan Profit', skor.m3, 50)}</div></div>`;
+
+  let nilaiTawaran = '-', ketTawaran = 'Isi dana, persentase (1-100), dan pertumbuhan';
+  let roi = '-', ketRoi = 'Menunggu data';
+  if (inv.siap) {
+    const selisih = inv.valuasiTawaran / inv.valuasiWajar;
+    nilaiTawaran = rp(inv.valuasiTawaran);
+    ketTawaran = selisih > 1.2 ? 'Di atas estimasi wajar: investor mungkin menawar'
+      : selisih < 0.8 ? 'Di bawah estimasi wajar: porsi yang dilepas terlalu besar' : 'Sejalan dengan estimasi wajar';
+    ketTawaran += ` (${rp(inv.valuasiWajar)} setelah dana masuk).`;
+    roi = pct(inv.tahun[2].roi);
+    ketRoi = `Total bagi hasil ${rp(inv.tahun[2].kumulatif)} dari dana ${rp(inv.dana)}`;
+  }
+  $('#outValuasi').innerHTML =
+    kpi('Valuasi Bisnis Saat Ini', k.siap ? rp(inv.valuasi) : '-',
+      !k.siap ? 'Lengkapi data keuangan' : inv.berbasisLaba ? `Laba setahun × ${dec(inv.kelipatan)} (asumsi kelipatan industri)` : 'Belum laba: memakai nilai modal awal') +
+    kpi('Valuasi Tersirat dari Tawaran', nilaiTawaran, ketTawaran) +
+    kpi('ROI Investor 3 Tahun', roi, ketRoi, inv.siap && inv.tahun[2].roi < 0 ? 'text-red-600' : 'text-emerald-600');
+
+  renderProposal(k, inv, skor);
+}
+
+function renderProposal(k, inv, skor) {
+  const s = state;
+  const v = (x) => (String(x).trim() ? esc(x) : '<span class="text-slate-400">belum diisi</span>');
+  const f = (label, nilai) => `<div class="fact"><small>${label}</small><b>${nilai}</b></div>`;
+  const harga = num(s.harga), anggaran = num(s.anggaran);
+  const saluran = anggaran === null ? 'belum ditentukan'
+    : rekomendasiSaluran(anggaran, s.audiens).saluran.map((c) => `${c.nama} (${c.porsi}%)`).join(', ');
+  const tanggal = new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+  $('#proposal').innerHTML = `
+    <header class="kop">
+      <div><p class="text-2xl font-extrabold text-indigo-950">Aksara <span class="text-emerald-600">Bisnis</span></p>
+        <p class="!text-xs text-slate-500">Merancang Citra, Memacu Laba, Menarik Modal</p></div>
+      <div class="text-right"><p class="font-extrabold">PROPOSAL EKSEKUTIF</p><p class="!text-xs text-slate-500">${tanggal} · Skor kesiapan ${skor.total}%</p></div>
+    </header>
+    <section><h4>Profil Pendiri</h4>
+      <div class="facts">${f('Pendiri', v(s.namaPemilik))}${f('Nama Usaha', v(s.namaUsaha))}${f('Industri', v(s.industri))}</div>
+      <p class="mt-2">Target audiens: ${v(s.audiens)}. Karakter pendiri: ${v(s.karakter.join(', '))}.</p></section>
+    <section><h4>Strategi Produk</h4>
+      <div class="facts">${f('Produk Utama', v(s.namaProduk))}${f('Harga Jual', harga > 0 ? rp(harga) : '-')}${f('Anggaran Promosi / Bulan', anggaran === null ? '-' : rp(anggaran))}</div>
+      <p class="mt-2">Keunggulan: ${v(s.keunggulan)}.<br>Saluran promosi: ${saluran}.</p></section>
+    <section><h4>Proyeksi Keuangan</h4>
+      ${k.siap ? `<div class="facts">${f('Omzet / Bulan', rp(k.omzet))}${f('Laba Bersih / Bulan', rp(k.laba))}${f('Margin', pct(k.margin))}
+        ${f('Modal Awal', rp(k.modal))}${f('Impas per Bulan', k.bepUnit === null ? 'Tidak tercapai' : ribuan(k.bepUnit) + ' unit')}${f('Balik Modal', k.bepBulan === null ? 'Belum tercapai' : dec(k.bepBulan) + ' bulan')}</div>` : '<p>Data keuangan belum lengkap.</p>'}</section>
+    <section><h4>Penawaran Investasi</h4>
+      ${inv.siap ? `<p>Kami mencari pendanaan sebesar <b>${rp(inv.dana)}</b> dengan penawaran <b>${pct(inv.saham)}</b> saham/bagi hasil. Target pertumbuhan penjualan <b>${pct(inv.pertumbuhan)}</b> per tahun.</p>
+        <div class="table-wrap"><table class="data-table"><thead><tr><th>Tahun</th><th>Omzet</th><th>Laba Bersih</th><th>Bagian Investor</th><th>ROI Kumulatif</th></tr></thead><tbody>
+        ${inv.tahun.map((t) => `<tr><td>${t.tahun}</td><td>${rp(t.omzet)}</td><td>${rp(t.laba)}</td><td>${rp(t.bagian)}</td><td>${pct(t.roi)}</td></tr>`).join('')}
+        </tbody></table></div>` : '<p>Detail penawaran belum lengkap.</p>'}</section>
+    <p class="mt-6 border-t pt-3 !text-[11px] text-slate-500">Catatan: angka merupakan simulasi, bukan jaminan hasil. Asumsi: harga, HPP, dan biaya tetap konstan; laba sebelum pajak; seluruh laba positif dibagikan sesuai persentase; nilai jual saham tidak dihitung.</p>`;
+}
+
+function renderDashboard(k, inv, skor) {
+  const persen1 = Math.round(skor.m1 / 20 * 100), persen2 = Math.round(skor.m2 / 30 * 100);
+  const langkah = [
+    { id: 'citra', ikon: '👤', nama: 'Citra Diri', ajakan: 'Lengkapi Citra Diri', selesai: persen1 === 100 },
+    { id: 'pemasaran', ikon: '📣', nama: 'Pemasaran', ajakan: 'Susun Strategi Pemasaran', selesai: persen2 === 100 },
+    { id: 'keuangan', ikon: '📊', nama: 'Keuangan', ajakan: 'Isi Data Keuangan', selesai: k.siap },
+    { id: 'investasi', ikon: '💼', nama: 'Investasi', ajakan: 'Isi Simulasi Investasi', selesai: Boolean(inv.siap) }
+  ];
+  const berikut = langkah.find((l) => !l.selesai);
+  const nama = state.namaPemilik.trim();
+  $('#dashboard').innerHTML = `
+    <div class="hero">
+      <h2>Selamat datang${nama ? ', ' + esc(nama) : ' di Aksara Bisnis'}</h2>
+      <div class="hero-line"></div>
+      <p>Merancang citra, memacu laba, dan menarik modal, langkah demi langkah.</p>
+      <a href="#${berikut ? berikut.id : 'investasi'}">${berikut ? 'Lanjut: ' + berikut.ajakan : 'Lihat dan cetak proposal'} →</a>
+    </div>
+    <div class="card mt-4">
+      <h3 class="title">Perjalanan bisnismu</h3>
+      <div class="journey">${langkah.map((l) => `<a href="#${l.id}" class="step${l.selesai ? ' done' : ''}"><span aria-hidden="true">${l.ikon}</span>${l.nama}<br><small>${l.selesai ? '✓ Selesai' : 'Belum'}</small></a>`).join('')}</div>
+    </div>
+    <div class="mt-4 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      ${kpi('📋 Kelengkapan profil', persen1 + '%', 'Data citra diri')}
+      ${kpi('📣 Kelengkapan pemasaran', persen2 + '%', 'Data produk dan promosi')}
+      ${kpi('💰 Laba bersih bulanan', k.siap ? rp(k.laba) : '-', k.siap ? 'Margin ' + pct(k.margin) : 'Lengkapi data keuangan', k.siap && k.laba < 0 ? 'text-red-600' : 'text-indigo-950')}
+      ${kpi('🎯 Skor kesiapan investasi', skor.total + '%', 'Citra, pemasaran, dan profit')}
+    </div>`;
+}
+
+/* ================= 9. GRAFIK (destroy lalu render ulang) ================= */
+const charts = {};
+
+function gambarGrafik(id, config, pesanKosong) {
+  if (charts[id]) { charts[id].destroy(); delete charts[id]; }
+  const canvas = document.getElementById(id);
+  const box = canvas.parentElement;
+  const pesan = typeof Chart === 'undefined' ? 'Grafik tidak dapat dimuat. Periksa koneksi internet lalu muat ulang.' : pesanKosong;
+  box.classList.toggle('is-empty', !config || typeof Chart === 'undefined');
+  box.querySelector('.chart-empty').textContent = pesan;
+  if (!config || typeof Chart === 'undefined') return;
+  charts[id] = new Chart(canvas, config);
+}
+
+function opsiSumbu() {
+  return {
+    responsive: true, maintainAspectRatio: false, animation: { duration: 350 },
+    interaction: { mode: 'index', intersect: false },
+    plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => `${c.dataset.label}: ${rp(c.parsed.y)}` } } },
+    scales: { y: { ticks: { callback: (v) => rpRingkas(v) } }, x: { grid: { display: false } } }
+  };
+}
+
+function renderGrafik(view, k, inv) {
+  if (view === 'keuangan') {
+    const g = num(state.pertumbuhan) ?? 0;
+    $('#asumsiGrafik').textContent = `Posisi kas dimulai dari minus modal awal. Pertumbuhan penjualan ${pct(g)} per tahun (diatur di menu Investasi).`;
+    const data = k.siap ? proyeksiBulanan(k, g, 12) : null;
+    gambarGrafik('chartArus', data && {
+      type: 'line',
+      data: { labels: data.map((d) => 'Bln ' + d.bulan), datasets: [
+        { label: 'Posisi Kas Kumulatif', data: data.map((d) => d.kas), borderColor: '#9c1350', backgroundColor: 'rgba(156,19,80,.10)', fill: true, tension: .3 },
+        { label: 'Laba Bersih Bulanan', data: data.map((d) => d.laba), borderColor: '#ff6fa8', backgroundColor: '#ff6fa8', tension: .3 }] },
+      options: opsiSumbu()
+    }, 'Lengkapi data keuangan untuk melihat proyeksi.');
+
+    const adaBiaya = k.siap && k.totalBiaya > 0;
+    gambarGrafik('chartBiaya', adaBiaya ? {
+      type: 'doughnut',
+      data: { labels: ['HPP', 'Operasional', 'Marketing'], datasets: [{ data: [k.totalHpp, k.operasional, k.marketing], backgroundColor: ['#9c1350', '#ff6fa8', '#f59e0b'], borderWidth: 3, borderColor: '#fff' }] },
+      options: { responsive: true, maintainAspectRatio: false, cutout: '64%', animation: { duration: 350 },
+        plugins: { legend: { position: 'bottom' }, tooltip: { callbacks: { label: (c) => `${c.label}: ${rp(c.parsed)} (${pct(c.parsed / k.totalBiaya * 100)})` } } } }
+    } : null, 'Belum ada data biaya.');
+  }
+  if (view === 'investasi') {
+    gambarGrafik('chartRoi', inv.siap ? {
+      type: 'bar',
+      data: { labels: ['Tahun 1', 'Tahun 2', 'Tahun 3'], datasets: [
+        { label: 'Bagi Hasil Tahunan', data: inv.tahun.map((t) => t.bagian), backgroundColor: '#ff6fa8', borderRadius: 8 },
+        { label: 'Bagi Hasil Kumulatif', data: inv.tahun.map((t) => t.kumulatif), backgroundColor: '#9c1350', borderRadius: 8 },
+        { label: 'Dana Diinvestasikan', data: [inv.dana, inv.dana, inv.dana], backgroundColor: '#cbd5e1', borderRadius: 8 }] },
+      options: opsiSumbu()
+    } : null, 'Lengkapi data keuangan dan isian investasi untuk melihat grafik.');
+  }
+}
+
+/* ================= 10. KONTROL APLIKASI ================= */
+const VIEWS = ['dashboard', 'citra', 'pemasaran', 'keuangan', 'investasi'];
+const viewAktif = () => (VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'dashboard');
+
+function renderSemua() {
+  const k = hitungKeuangan(state);
+  const inv = hitungInvestasi(state, k);
+  renderModul1();
+  renderModul2();
+  renderModul3(k);
+  const skor = hitungSkor(state, k);
+  renderModul4(k, inv, skor);
+  renderDashboard(k, inv, skor);
+  renderGrafik(viewAktif(), k, inv); // hanya grafik yang terlihat, agar ukurannya benar
+}
+
+function tampilkanView() {
+  const view = viewAktif();
+  $$('.view').forEach((el) => el.classList.toggle('active', el.id === view));
+  $$('[data-nav]').forEach((el) => {
+    const aktif = el.dataset.nav === view;
+    el.classList.toggle('active', aktif);
+    if (aktif) el.setAttribute('aria-current', 'page'); else el.removeAttribute('aria-current');
+  });
+  renderSemua();
+  window.scrollTo({ top: 0, behavior: 'auto' });
+}
+
+function formatNilai(type, raw) {
+  if (type === 'rupiah' || type === 'number') return raw === '' ? '' : ribuan(Number(raw));
+  if (type === 'percent') return raw.replace('.', ',');
+  return raw; // teks bebas jangan diubah
+}
+
+function isiForm() {
+  $$('[data-key]').forEach((el) => { el.value = formatNilai(el.dataset.type, state[el.dataset.key]); });
+}
+
+function bacaInput(el) {
+  const type = el.dataset.type;
+  if (type === 'rupiah' || type === 'number') {
+    const digit = el.value.replace(/\D/g, '').slice(0, type === 'rupiah' ? 13 : 8);
+    const raw = digit === '' ? '' : String(Number(digit));
+    el.value = formatNilai(type, raw);
+    return raw;
+  }
+  if (type === 'percent') {
+    const bagian = el.value.replace(/\./g, ',').replace(/[^\d,]/g, '').split(',');
+    let teks = bagian[0].slice(0, 3) + (bagian.length > 1 ? ',' + bagian[1].slice(0, 2) : '');
+    const batas = el.dataset.key === 'saham' ? 100 : 500;
+    if (Number(teks.replace(',', '.')) > batas) teks = String(batas);
+    el.value = teks;
+    const raw = teks.replace(',', '.');
+    return Number.isNaN(Number(raw)) ? '' : raw;
+  }
+  return el.value;
+}
+
+let timerRender, timerToast;
+function jadwalkanRender() {
+  clearTimeout(timerRender);
+  timerRender = setTimeout(renderSemua, 200);
+}
+
+function toast(pesan) {
+  const el = $('#toast');
+  el.textContent = pesan;
+  el.classList.add('show');
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => el.classList.remove('show'), 2500);
+}
+
+async function salinTeks(teks) {
+  try {
+    await navigator.clipboard.writeText(teks);
+  } catch (e) {
+    const area = document.createElement('textarea');
+    area.value = teks;
+    document.body.appendChild(area);
+    area.select();
+    const ok = document.execCommand('copy');
+    area.remove();
+    if (!ok) return toast('Gagal menyalin. Silakan blok teks secara manual.');
+  }
+  toast('Teks berhasil disalin.');
+}
+
+function gantiState(baru, pesan) {
+  clearTimeout(timerRender);
+  state = bersihkanState(baru);
+  simpanState();
+  isiForm();
+  renderSemua();
+  toast(pesan);
+}
+
+function init() {
+  $('#karakterPills').innerHTML = Object.keys(KARAKTER)
+    .map((n) => `<label class="pill"><input type="checkbox" value="${n}">${n}</label>`).join('');
+
+  $('#karakterPills').addEventListener('change', (e) => {
+    const { value, checked } = e.target;
+    if (checked && state.karakter.length >= 3) {
+      e.target.checked = false;
+      return toast('Maksimal 3 karakter. Lepas salah satu terlebih dahulu.');
+    }
+    state.karakter = checked ? [...state.karakter, value] : state.karakter.filter((x) => x !== value);
+    simpanState();
+    renderSemua();
+  });
+
+  $$('[data-key]').forEach((el) => el.addEventListener('input', () => {
+    state[el.dataset.key] = bacaInput(el);
+    simpanState();
+    jadwalkanRender();
+  }));
+
+  $('#btnDemo').addEventListener('click', () => gantiState(DEMO_STATE, 'Data simulasi telah diisi di semua halaman.'));
+  $('#btnReset').addEventListener('click', () => {
+    if (confirm('Hapus semua data yang sudah diisi?')) gantiState(DEFAULT_STATE, 'Semua data telah direset.');
+  });
+  $('#btnCetak').addEventListener('click', () => { clearTimeout(timerRender); renderSemua(); window.print(); });
+  document.addEventListener('click', (e) => {
+    const tombol = e.target.closest('[data-copy]');
+    if (tombol) salinTeks(salinan[tombol.dataset.copy]);
+  });
+  window.addEventListener('hashchange', tampilkanView);
+
+  isiForm();
+  tampilkanView();
+}
+
+init();
+</script>
+</body>
+</html>
